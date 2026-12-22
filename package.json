@@ -159,5 +159,8 @@
             "src/rust-crypto/index.ts$": "./src/rust-crypto/browserify-index.ts"
         }
     },
-    "typings": "./lib/index.d.ts"
+    "typings": "./lib/index.d.ts",
+    "resolutions": {
+        "**/viralify/minimist": "^1.2.8"
+    }
 }
