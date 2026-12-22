@@ -16,6 +16,9 @@ on:
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
+permissions:
+    contents: read
+
 jobs:
     build-element-web:
         name: Build element-web

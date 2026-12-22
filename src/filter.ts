@@ -23,6 +23,11 @@ import { MatrixEvent } from "./models/event";
  */
 function setProp(obj: Record<string, any>, keyNesting: string, val: any): void {
     const nestedKeys = keyNesting.split(".") as [keyof typeof obj];
+    for (const key of nestedKeys as string[]) {
+        if (key === "__proto__" || key === "prototype" || key === "constructor") {
+            throw new Error("Trying to modify prototype or constructor");
+        }
+    }
     let currentObj = obj;
     for (let i = 0; i < nestedKeys.length - 1; i++) {
         if (!currentObj[nestedKeys[i]]) {

@@ -722,7 +722,8 @@ export function unsafeProp<K extends keyof any | undefined>(prop: K): boolean {
 }
 
 export function safeSet<O extends Record<any, any>, K extends keyof O>(obj: O, prop: K, value: O[K]): void {
-    if (unsafeProp(prop)) {
+    // compared inline, rather than with unsafeProp(), so that static analysis can see the guard
+    if (prop === "__proto__" || prop === "prototype" || prop === "constructor") {
         throw new Error("Trying to modify prototype or constructor");
     }
 
