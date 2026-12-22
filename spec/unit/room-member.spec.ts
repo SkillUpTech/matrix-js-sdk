@@ -454,6 +454,48 @@ describe("RoomMember", function () {
             expect(member.name).toEqual(userA); // it should fallback because all whitespace
         });
 
+        describe("display names that look like a Matrix ID", () => {
+            // no other member shares the display name, so only the Matrix ID check can disambiguate
+            const roomState = {
+                getUserIdsWithDisplayName: () => [userA],
+            } as unknown as RoomState;
+
+            const nameFor = (displayName: string): string => {
+                member.setMembershipEvent(
+                    utils.mkMembership({ event: true, mship: "join", user: userA, room: roomId, name: displayName }),
+                    roomState,
+                );
+                return member.name;
+            };
+
+            it.each([
+                "@bob:example.org",
+                "I am @bob:example.org really",
+                "@@@bob:example.org",
+                "a@b @bob:example.org",
+                "Bob\n@bob:example.org",
+                "Bob\r@bob:example.org",
+                "Bob\u2028@bob:example.org",
+                "Bob\u2029@bob:example.org",
+            ])("should disambiguate %j", (displayName) => {
+                expect(nameFor(displayName)).toBe(`${displayName} (${userA})`);
+            });
+
+            it.each(["Bob", "bob@example.org", "@bob", "@:example.org", "@bob:", "bob:@", "@bob\n:example.org"])(
+                "should not disambiguate %j",
+                (displayName) => {
+                    expect(nameFor(displayName)).toBe(displayName);
+                },
+            );
+
+            it("should stay fast on many @ characters", () => {
+                const displayName = "@".repeat(100000);
+                const start = Date.now();
+                expect(nameFor(displayName)).toBe(displayName);
+                expect(Date.now() - start).toBeLessThan(1000);
+            });
+        });
+
         it("should disambiguate users on a fuzzy displayname match", function () {
             const joinEvent = utils.mkMembership({
                 event: true,
