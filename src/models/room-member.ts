@@ -399,7 +399,8 @@ export class RoomMember extends TypedEventEmitter<RoomMemberEvent, RoomMemberEve
     }
 }
 
-const MXID_PATTERN = /@.+:.+/;
+// Anchored to the first "@" of a line so that matching takes linear time
+const MXID_PATTERN = /^[^@\n\r\u2028\u2029]*@.+:./m;
 const LTR_RTL_PATTERN = /[\u200E\u200F\u202A-\u202F]/;
 
 function shouldDisambiguate(selfUserId: string, displayName?: string, roomState?: RoomState): boolean {

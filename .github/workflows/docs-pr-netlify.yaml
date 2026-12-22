@@ -6,6 +6,10 @@ on:
         types:
             - completed
 
+permissions:
+    actions: read
+    deployments: write
+
 jobs:
     netlify:
         if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request'
